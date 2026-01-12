@@ -1,0 +1,274 @@
+﻿[OK] Psycopg2 UTF-8 fix applied successfully
+============================================================
+Face Authentication System - Database Setup
+============================================================
+
+Attempting to create database...
+Connecting to: postgresql://Enrique:***@localhost:5432/chatbot_db
+PGCLIENTENCODING: UTF8
+[FAILED] Error: ProgrammingError
+  (psycopg2.errors.InsufficientPrivilege) se ha denegado el permiso para crear la base de datos
+
+[SQL: CREATE DATABASE face_auth]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+python : Traceback 
+(most recent call 
+last):
+En línea: 1 
+Carácter: 1
++ python -u 
+setup_database.py 
+2>&1 | Out-File 
+-Encoding UTF8 
+setup_log. ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Traceba   
+ ck (most recent     
+call last)::Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 1967, 
+in 
+_exec_single_context
+    self.dialect.do_e
+xecute(
+    ~~~~~~~~~~~~~~~~~
+~~~~~~^
+        cursor, 
+str_statement, effect
+ive_parameters, 
+context
+        ^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\de
+fault.py", line 951, 
+in do_execute
+    cursor.execute(st
+atement, parameters)
+    ~~~~~~~~~~~~~~^^^
+^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.Insuf
+ficientPrivilege: se 
+ha denegado el 
+permiso para crear 
+la base de datos
+
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most 
+recent call last):
+  File "C:\proyectos\
+tesis\face_auth_syste
+m\setup_database.py",
+ line 43, in 
+create_database
+    conn.execute(text
+("CREATE DATABASE 
+face_auth"))
+    ~~~~~~~~~~~~^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 1419, 
+in execute
+    return meth(
+        self,
+        
+distilled_parameters,
+        
+execution_options or 
+NO_OPTIONS,
+    )
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\sql\eleme
+nts.py", line 526, 
+in _execute_on_connec
+tion
+    return connection
+._execute_clauseeleme
+nt(
+           ~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~^
+        self, 
+distilled_params, 
+execution_options
+        ^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^
+    )
+    ^
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 1641, 
+in _execute_clauseele
+ment
+    ret = self._execu
+te_context(
+        dialect,
+    ...<8 lines>...
+        
+cache_hit=cache_hit,
+    )
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 1846, 
+in _execute_context
+    return self._exec
+_single_context(
+           ~~~~~~~~~~
+~~~~~~~~~~~~~~~^
+        dialect, 
+context, statement, 
+parameters
+        ^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^
+    )
+    ^
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 1986, 
+in 
+_exec_single_context
+    self._handle_dbap
+i_exception(
+    ~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~^
+        e, 
+str_statement, effect
+ive_parameters, 
+cursor, context
+        ^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 2355, 
+in _handle_dbapi_exce
+ption
+    raise sqlalchemy_
+exception.with_traceb
+ack(exc_info[2]) 
+from e
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\ba
+se.py", line 1967, 
+in 
+_exec_single_context
+    self.dialect.do_e
+xecute(
+    ~~~~~~~~~~~~~~~~~
+~~~~~~^
+        cursor, 
+str_statement, effect
+ive_parameters, 
+context
+
+        ^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+    )
+    ^
+[FAILED] Database creation failed
+  File "C:\Users\LENO
+VO\AppData\Local\Pack
+ages\PythonSoftwareFo
+undation.Python.3.13_
+qbz5n2kfra8p0\LocalCa
+che\local-packages\Py
+thon313\site-packages
+\sqlalchemy\engine\de
+fault.py", line 951, 
+in do_execute
+    cursor.execute(st
+atement, parameters)
+    ~~~~~~~~~~~~~~^^^
+^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.Progra
+mmingError: (psycopg2
+.errors.InsufficientP
+rivilege) se ha 
+denegado el permiso 
+para crear la base 
+de datos
+
+[SQL: CREATE 
+DATABASE face_auth]
+(Background on this 
+error at: https://sql
+alche.me/e/20/f405)

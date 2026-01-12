@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+insightface
+onnxruntime
+numpy
+opencv-python-headless
+scikit-learn
+Pillow
+jinja2
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart

@@ -1,0 +1,8 @@
+VERIFICACIONES TABLE SCHEMA:
+------------------------------------------------------------
+  id: integer
+  dni: character varying
+  similarity: double precision
+  pad_result: character varying
+  decision: character varying
+  timestamp: timestamp without time zone

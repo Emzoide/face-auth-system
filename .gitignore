@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+
+# Debug files
+debug_*.py
+test_*.py
+pad_debug.log
+pad_error_system.log
+backend*.log
+
+# Storage (uploaded images)
+storage/capturas/*
+storage/registros/*
+!storage/capturas/.gitkeep
+!storage/registros/.gitkeep
+
+# Models (too large for git)
+models/*.onnx
+models/*.pth
+!models/.gitkeep
+
+# Temporary files
+*.tmp
+*.bak
+*.swp

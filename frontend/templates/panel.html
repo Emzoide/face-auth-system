@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Panel - Face Auth System{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="row">
+        <!-- Registration Form -->
+        <div class="card">
+            <h2 class="card-title">Registrar Persona</h2>
+            <form id="registerForm" class="form">
+                <div class="form-group">
+                    <label for="regDni">DNI</label>
+                    <input type="text" id="regDni" name="dni" required placeholder="Ingrese DNI" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="regImage">Imagen Facial</label>
+                    <input type="file" id="regImage" name="imagen" accept="image/*" required>
+                    <div id="regPreview" class="image-preview"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Registrar</button>
+            </form>
+            <div id="regResult" class="result-box"></div>
+        </div>
+
+        <!-- Verification Form -->
+        <div class="card">
+            <h2 class="card-title">Verificar Persona</h2>
+            <form id="verifyForm" class="form">
+                <div class="form-group">
+                    <label for="verDni">DNI</label>
+                    <input type="text" id="verDni" name="dni" required placeholder="Ingrese DNI" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="verImage">Imagen Facial</label>
+                    <input type="file" id="verImage" name="imagen" accept="image/*" required>
+                    <div id="verPreview" class="image-preview"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Verificar</button>
+            </form>
+            <div id="verResult" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- Verification History -->
+    <div class="card card-full">
+        <h2 class="card-title">Historial de Verificaciones</h2>
+        <div class="table-wrapper">
+            <table class="table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>DNI</th>
+                        <th>Similitud</th>
+                        <th>PAD</th>
+                        <th>Decisión</th>
+                        <th>Fecha/Hora</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in verificaciones %}
+                    <tr class="{{ 'row-accept' if v.decision == 'ACCEPT' else 'row-reject' }}">
+                        <td>{{ v.id }}</td>
+                        <td>{{ v.dni }}</td>
+                        <td>{{ "%.4f"|format(v.similarity) }}</td>
+                        <td class="{{ 'pad-real' if v.pad_result == 'real' else 'pad-fake' }}">
+                            {{ v.pad_result }}
+                        </td>
+                        <td class="{{ 'decision-accept' if v.decision == 'ACCEPT' else 'decision-reject' }}">
+                            {{ v.decision }}
+                        </td>
+                        <td>{{ v.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-row">No hay verificaciones registradas</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button id="refreshHistory" class="btn btn-secondary">Actualizar Historial</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Helper function to convert file to base64
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    // Image preview
+    function setupImagePreview(inputId, previewId) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+
+        input.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const base64 = await fileToBase64(file);
+                preview.innerHTML = `<img src="${base64}" alt="Preview">`;
+            } else {
+                preview.innerHTML = '';
+            }
+        });
+    }
+
+    setupImagePreview('regImage', 'regPreview');
+    setupImagePreview('verImage', 'verPreview');
+
+    // Registration form
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const resultBox = document.getElementById('regResult');
+        resultBox.className = 'result-box loading';
+        resultBox.textContent = 'Procesando...';
+
+        try {
+            const dni = document.getElementById('regDni').value;
+            const file = document.getElementById('regImage').files[0];
+            const imagen = await fileToBase64(file);
+
+            const response = await fetch('/api/registrar_persona', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dni, imagen })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                resultBox.className = 'result-box success';
+                resultBox.textContent = `✓ ${data.message}`;
+                e.target.reset();
+                document.getElementById('regPreview').innerHTML = '';
+            } else {
+                resultBox.className = 'result-box error';
+                resultBox.textContent = `✗ Error: ${data.detail}`;
+            }
+        } catch (error) {
+            resultBox.className = 'result-box error';
+            resultBox.textContent = `✗ Error: ${error.message}`;
+        }
+    });
+
+    // Verification form
+    document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const resultBox = document.getElementById('verResult');
+        resultBox.className = 'result-box loading';
+        resultBox.textContent = 'Verificando...';
+
+        try {
+            const dni = document.getElementById('verDni').value;
+            const file = document.getElementById('verImage').files[0];
+            const imagen = await fileToBase64(file);
+
+            const response = await fetch('/api/verificar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dni, imagen })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                const isAccept = data.decision === 'ACCEPT';
+                resultBox.className = `result-box ${isAccept ? 'success' : 'error'}`;
+                resultBox.innerHTML = `
+                <div class="result-detail">
+                    <strong>Decisión:</strong> ${data.decision}
+                </div>
+                <div class="result-detail">
+                    <strong>Similitud:</strong> ${(data.similarity * 100).toFixed(2)}%
+                </div>
+                <div class="result-detail">
+                    <strong>PAD:</strong> ${data.pad}
+                </div>
+                <div class="result-detail">
+                    <strong>Mensaje:</strong> ${data.message}
+                </div>
+            `;
+                refreshHistoryTable();
+            } else {
+                resultBox.className = 'result-box error';
+                resultBox.textContent = `✗ Error: ${data.detail}`;
+            }
+        } catch (error) {
+            resultBox.className = 'result-box error';
+            resultBox.textContent = `✗ Error: ${error.message}`;
+        }
+    });
+
+    // Refresh history table
+    async function refreshHistoryTable() {
+        try {
+            const response = await fetch('/api/historial?limit=20');
+            const data = await response.json();
+
+            const tbody = document.querySelector('#historyTable tbody');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No hay verificaciones registradas</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(v => `
+            <tr class="${v.decision === 'ACCEPT' ? 'row-accept' : 'row-reject'}">
+                <td>${v.id}</td>
+                <td>${v.dni}</td>
+                <td>${v.similarity.toFixed(4)}</td>
+                <td class="${v.pad_result === 'real' ? 'pad-real' : 'pad-fake'}">${v.pad_result}</td>
+                <td class="${v.decision === 'ACCEPT' ? 'decision-accept' : 'decision-reject'}">${v.decision}</td>
+                <td>${new Date(v.timestamp).toLocaleString()}</td>
+            </tr>
+        `).join('');
+        } catch (error) {
+            console.error('Error refreshing history:', error);
+        }
+    }
+
+    document.getElementById('refreshHistory').addEventListener('click', refreshHistoryTable);
+</script>
+{% endblock %}

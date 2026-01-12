@@ -1,0 +1,11 @@
+PERSONAS TABLE SCHEMA:
+------------------------------------------------------------
+  dni: character varying (nullable: NO)
+  embedding: json (nullable: NO)
+  imagen: bytea (nullable: YES)
+  nombres: character varying (nullable: YES)
+  apellidos: character varying (nullable: YES)
+  fecha_nacimiento: date (nullable: YES)
+  direccion: character varying (nullable: YES)
+  registrado_por: integer (nullable: YES)
+  created_at: timestamp without time zone (nullable: YES)

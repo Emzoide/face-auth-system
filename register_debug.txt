@@ -1,0 +1,10 @@
+=== REGISTER START ===
+Step 1: Checking DNI V1765428644
+Step 1: OK - DNI not found
+Step 2: Getting face service
+Step 2: OK - face service obtained
+Step 3: Calling register_face
+Step 3: OK - embedding len: 512, image_bytes len: 254256, error: OK
+Step 4: Calling create_persona
+Step 4: OK - persona created: V1765428644
+Step 5: Returning success

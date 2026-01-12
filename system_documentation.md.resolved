@@ -1,0 +1,87 @@
+# Documentación del Sistema de Autenticación Facial
+
+Este documento detalla el funcionamiento del sistema de autenticación biométrica desarrollado, explicando tanto sus componentes técnicos como su lógica general de manera accesible.
+
+---
+
+## 1. ¿Cómo funciona el sistema?
+
+### 🟢 Explicación Sencilla (Nivel Usuario)
+
+Imagina que este sistema es como un guardia de seguridad muy observador, pero en lugar de recordar caras de memoria, usa matemáticas.
+
+El proceso tiene dos etapas principales:
+
+1.  **Registro (Enrollment):**
+    *   Cuando te registras, el sistema toma una foto de tu rostro.
+    *   No guarda la foto tal cual (por privacidad y seguridad). En su lugar, mide distancias únicas entre tus rasgos (ojos, nariz, boca, contorno) y las convierte en una "huella digital facial" (una lista de números).
+    *   Esta huella numérica se guarda en una base de datos segura junto con tu número de DNI.
+
+2.  **Verificación (Login):**
+    *   Cuando quieres entrar, el sistema te toma una nueva foto y te pide tu DNI.
+    *   Busca la huella digital guardada para ese DNI.
+    *   Calcula la nueva huella digital de la foto que te acabas de tomar.
+    *   **Compara las dos huellas:** Si son lo suficientemente parecidas (por encima de un umbral de seguridad), te deja pasar.
+    *   **Prueba de Vida (Anti-fraude):** Además, el sistema analiza si lo que está viendo es una cara real o una foto/celular (spoofing). Revisa texturas, reflejos y colores para asegurarse de que eres una persona viva frente a la cámara.
+
+### 🔵 Explicación Técnica (Nivel Ingeniero)
+
+El sistema opera como una API RESTful construida con **FastAPI** (Python), integrando modelos de Deep Learning para biometría y algoritmos de visión artificial para seguridad.
+
+#### Componentes Principales:
+
+1.  **API Gateway (FastAPI):**
+    *   Maneja las peticiones HTTP (`POST /registrar`, `POST /verificar`).
+    *   Valida los datos de entrada (Pydantic models).
+    *   Orquesta la comunicación entre la base de datos y los servicios de ML.
+
+2.  **Motor de Reconocimiento Facial (ArcFace):**
+    *   **Librería:** Utiliza `InsightFace` con el modelo `buffalo_l`.
+    *   **Pipeline:**
+        *   **Detección:** Localiza el rostro en la imagen y obtiene los puntos clave (landmarks).
+        *   **Alineación:** Rota y escala la cara para que esté recta (normalización).
+        *   **Extracción de Embeddings:** Transforma la cara alineada en un vector de **512 dimensiones**.
+    *   **Comparación:** Utiliza la **Distancia Coseno** para medir la similitud entre dos vectores.
+
+3.  **Sistema Anti-Spoofing (PAD - Presentation Attack Detection):**
+    *   Implementado en [ml/pad_model.py](file:///c:/proyectos/tesis/face_auth_system/ml/pad_model.py).
+    *   Es un enfoque híbrido ligero (no Deep Learning pesado) para respuesta rápida.
+    *   **Analizadores:**
+        *   **LBP (Local Binary Patterns):** Analiza micro-texturas. Las pantallas y fotos impresas tienen patrones de textura diferentes a la piel real.
+        *   **Análisis de Color (YCrCb):** Verifica que la distribución de crominancia corresponda a piel humana natural y no a tintas de impresora o píxeles de pantalla.
+        *   **Detección de Reflejos:** Busca puntos especulares "quemados" típicos de pantallas brillantes.
+
+---
+
+## 2. ¿Por qué usamos ArcFace?
+
+Para este proyecto, se eligió **ArcFace** por encima de alternativas populares como **FaceNet** (Google) o **MobileFaceNet**. Aquí explicamos por qué esta decisión técnica es superior para este caso de uso.
+
+### Comparativa Rápida
+
+| Característica | ArcFace (Usado) | FaceNet | MobileFaceNet |
+| :--- | :--- | :--- | :--- |
+| **Precisión (LFW)** | **99.83%** | 99.63% | ~99.50% |
+| **Función de Pérdida** | Additive Angular Margin | Triplet Loss | ArcFace / Softmax |
+| **Discriminación** | **Extrema** | Alta | Media |
+| **Robustez** | Muy alta a variaciones de luz y pose | Alta | Media (optimizado para celular) |
+
+### Análisis Profundo: La Ventaja de ArcFace
+
+#### 1. Mejor Discriminación (La clave del éxito)
+La principal diferencia está en la matemática de entrenamiento (Loss Function).
+*   **FaceNet** usa *Triplet Loss*, que intenta alejar las caras diferentes y acercar las iguales. A veces es inestable y difícil de entrenar ("hard triplet mining").
+*   **ArcFace** usa *Additive Angular Margin Loss*. Imagina que proyecta las caras en una esfera multidimensional. ArcFace fuerza a que las caras de la misma persona no solo estén "cerca", sino que estén **comprimidas en un ángulo muy cerrado**, y separadas angularmente de las demás.
+    *   **Resultado:** Es mucho más difícil que el sistema confunda a dos personas parecidas. Los márgenes de decisión son más claros.
+
+#### 2. Robustez en Condiciones Reales
+ArcFace (especialmente con el backbone `buffalo_l` o ResNet) es más robusto a:
+*   **Oclusiones parciales:** (Flequillo, gafas).
+*   **Diferentes poses:** (Mirar ligeramente de lado).
+*   **Iluminación:** Variaciones de luz no controladas.
+
+#### 3. Soporte Moderno (InsightFace)
+Utilizamos la implementación de `InsightFace`, que es el estado del arte actual en ingeniería de reconocimiento facial. Ofrece pipelines optimizados que incluyen detección y alineación de alta calidad antes de pasar al reconocimiento, algo que implementaciones crudas de FaceNet (como la librería vieja `facenet-pytorch` o Keras) a menudo requieren configurar manualmente con menor eficacia.
+
+### Conclusión
+Aunque **MobileFaceNet** es más rápido (ideal para móviles muy viejos), **ArcFace** ofrece el mejor equilibrio: **máxima seguridad y precisión industrial**, con una velocidad perfectamente aceptable para un servidor moderno.

@@ -1,0 +1,16 @@
+﻿[OK] Psycopg2 UTF-8 fix applied successfully
+Checking PostgreSQL setup...
+============================================================
+
+Databases found:
+  - chatbot_db
+  - face_auth <-- TARGET
+  - postgres
+
+[OK] Database 'face_auth' exists!
+
+[OK] User 'face_auth_user' exists
+  - Can create databases: True
+  - Is superuser: False
+
+============================================================

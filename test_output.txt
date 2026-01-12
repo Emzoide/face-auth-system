@@ -1,0 +1,10 @@
+=== LOGIN ===
+Status: 200
+Body: {"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsInJvbCI6IkFETUlOIiwiY2VudHJvX2lkIjpudWxsLCJleHAiOjE3NjU0MzAxNTZ9.gm9fVhQYv8za25XjYma7U899HJDwkVpruWxawsFfQJM","token_type":"bearer","user":{"username":"admin","rol":"ADMIN","centro_id":null}}
+
+=== LOADING IMAGE ===
+Image size: 171768 chars
+
+=== REGISTER ===
+Status: 500
+Body: Internal Server Error
